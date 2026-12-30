@@ -198,7 +198,7 @@ jobs:
           BAZEL_TARGET="${{ github.event.inputs.bazel_target || 'pineapple' }}"
           OUT_DIR="./kernel_workspace/kernel_platform/out/msm-kernel-${BAZEL_TARGET}-gki/dist"
           cd "$OUT_DIR"
-          curl -LO https://github.com/ShirkNeko/SukiSU_KernelPatch_patch/releases/download/0.11-beta/patch_linux
+          curl -LO https://github.com/SukiSU-Nova/SukiSU_KernelPatch_patch/releases/download/0.11-beta/patch_linux
           chmod +x patch_linux
           ./patch_linux
           rm -f Image
