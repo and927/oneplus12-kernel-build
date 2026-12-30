@@ -112,6 +112,10 @@ jobs:
           cp ../kernel_patches/69_hide_stuff.patch ./ || true
           patch -p1 -F 3 < 69_hide_stuff.patch || true
           patch -p1 -F 3 < syscall_hooks.patch || true
+          # 6.1.141: hunk1 failed for fs/proc/base.c & fs/namespace.c -> add missing include/macros manually
+          grep -q 'susfs_def.h' fs/proc/base.c || sed -i '/#include <linux\/cpufreq_times.h>/a #include <linux\/susfs_def.h>' fs/proc/base.c
+          grep -q 'susfs_def.h' fs/namespace.c || sed -i '/#include <linux\/mnt_idmapping.h>/a #include <linux\/susfs_def.h>' fs/namespace.c
+          grep -q 'CL_COPY_MNT_NS' fs/namespace.c || sed -i '/#include "internal.h"/a #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT\n#include <linux\/susfs_def.h>\nextern bool susfs_is_current_ksu_domain(void);\nextern struct static_key_true susfs_is_sdcard_android_data_not_decrypted;\n#define CL_COPY_MNT_NS BIT(25)\n#endif' fs/namespace.c
 
       - name: Apply LZ4KD patch
         if: ${{ github.event.inputs.apply_lz4kd != 'n' }}
@@ -192,7 +196,7 @@ jobs:
           df -h
 
       - name: patch_linux (KPM)
-        if: ${{ github.event.inputs.use_patch_linux != 'n' }}
+        if: ${{ github.event.inputs.use_patch_linux == 'y' }}
         run: |
           set -e
           BAZEL_TARGET="${{ github.event.inputs.bazel_target || 'pineapple' }}"
